@@ -791,7 +791,7 @@ button {
 
 .explain-grid {
   display: grid;
-  grid-template-columns: 1.1fr 1fr;
+  grid-template-columns: 1fr;
   gap: 25px;
 }
 
@@ -811,35 +811,56 @@ button {
   overflow: hidden;
 }
 
-.cam-image {
-  position: relative;
+.cam-comparison {
   width: 100%;
-  display: flex;
-  justify-content: center;
-  padding: 20px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  padding: 18px;
 }
 
-.cam-image img {
-  max-width: 100%;
+.cam-comparison figure {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+}
+
+.cam-comparison img {
+  width: 100%;
   max-height: 400px;
   object-fit: contain;
   border-radius: 8px;
 }
 
-.heatmap-demo {
-  position: absolute;
-  width: 45%;
-  height: 45%;
-  top: 30%;
-  left: 30%;
-  background: radial-gradient(
-    ellipse,
-    rgba(255, 40, 0, 0.55),
-    rgba(255, 180, 0, 0.3),
-    transparent 70%
-  );
-  border-radius: 50%;
-  pointer-events: none;
+.cam-comparison figcaption {
+  color: #d7e4f2;
+  font-size: 11px;
+  text-align: center;
+}
+
+.cam-no-map {
+  width: 100%;
+  min-height: 200px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  padding: 18px;
+  color: #d7e4f2;
+  text-align: center;
+}
+
+.cam-no-map span {
+  font-size: 38px;
+}
+
+.cam-no-map p {
+  font-size: 12px;
+  line-height: 1.6;
 }
 
 .cam-placeholder {
@@ -912,6 +933,60 @@ button {
   margin-top: 8px;
 }
 
+.finding-summary {
+  color: #52657d;
+  font-size: 12px;
+  line-height: 1.7;
+  margin: 0 0 14px;
+}
+
+.explanation-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.history-view-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.disease-education {
+  border-bottom: 1px solid #edf1f6;
+  padding: 14px 0;
+}
+
+.disease-education summary {
+  align-items: center;
+  color: #16304f;
+  cursor: pointer;
+  display: flex;
+  font-size: 13px;
+  font-weight: 600;
+  gap: 12px;
+  justify-content: space-between;
+}
+
+.disease-education summary span:last-child {
+  color: #52718f;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.disease-education-content p {
+  color: #718198;
+  font-size: 12px;
+  line-height: 1.7;
+  margin: 10px 0;
+}
+
+.disease-education-content a {
+  color: #1189a5;
+  font-size: 12px;
+  font-weight: 600;
+}
+
 .demo-warning {
   background: #fff8e9;
   color: #916c2b;
@@ -926,6 +1001,12 @@ button {
 @media (max-width: 900px) {
   .agent-grid,
   .explain-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .cam-comparison {
     grid-template-columns: 1fr;
   }
 }
@@ -1058,6 +1139,30 @@ button {
   color: #6d28d9;
   font-size: 22px;
   border-left: 6px solid #a855f7;
+}
+
+.report-education-item {
+  border-top: 1px solid #e9d5ff;
+  padding: 18px 0;
+}
+
+.report-education-item h3 {
+  color: #312e81;
+  font-size: 16px;
+  margin-bottom: 10px;
+}
+
+.report-education-item p {
+  color: #475569;
+  font-size: 13px;
+  line-height: 1.7;
+  margin: 8px 0;
+}
+
+.report-education-item a {
+  color: #4f46e5;
+  font-size: 13px;
+  font-weight: 600;
   padding-left: 14px;
   margin-bottom: 20px;
 }
@@ -1137,22 +1242,18 @@ button {
 }
 
 .pneumonia-fill {
-  width: 87%;
   background: linear-gradient(90deg, #ef4444, #fb7185);
 }
 
 .pneumothorax-fill {
-  width: 18%;
   background: linear-gradient(90deg, #7c3aed, #c084fc);
 }
 
 .cardiomegaly-fill {
-  width: 42%;
   background: linear-gradient(90deg, #f59e0b, #facc15);
 }
 
 .effusion-fill {
-  width: 64%;
   background: linear-gradient(90deg, #0891b2, #67e8f9);
 }
 
@@ -1185,6 +1286,28 @@ button {
 .interpretation-box p {
   color: #334155;
   font-size: 14px;
+}
+
+.report-gradcam {
+  max-width: 480px;
+  margin: 22px auto 0;
+  text-align: center;
+}
+
+.report-gradcam img {
+  display: block;
+  width: 100%;
+  max-height: 520px;
+  object-fit: contain;
+  border: 1px solid #c4b5fd;
+  border-radius: 12px;
+  background: #10243e;
+}
+
+.report-gradcam figcaption {
+  margin-top: 10px;
+  color: #475569;
+  font-size: 12px;
 }
 
 /* MEDICAL DISCLAIMER */
@@ -1243,6 +1366,13 @@ button {
   box-shadow: 0 10px 22px rgba(99, 102, 241, 0.35);
 }
 
+.report-footer button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+  transform: none;
+  box-shadow: none;
+}
+
 /* RESPONSIVE */
 
 @media (max-width: 768px) {
@@ -1266,6 +1396,19 @@ button {
 /* PDF PRINT */
 
 @media print {
+  .sidebar,
+  .topbar {
+    display: none !important;
+  }
+
+  .app,
+  .main {
+    display: block !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+  }
+
   .clinical-report {
     background: white;
     box-shadow: none;
@@ -1280,7 +1423,8 @@ button {
   .finding-card,
   .report-section,
   .interpretation-box,
-  .report-disclaimer {
+  .report-disclaimer,
+  .report-education-item {
     break-inside: avoid;
   }
 }
@@ -1493,6 +1637,28 @@ button {
 
 .history-view-btn:hover {
   opacity: 0.85;
+}
+
+.history-actions {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.history-delete-btn {
+  background: #fee2e2;
+  border: 1px solid #fecaca;
+  border-radius: 8px;
+  color: #b91c1c;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 9px 13px;
+}
+
+.history-delete-btn:hover {
+  background: #fecaca;
 }
 
 .history-empty {

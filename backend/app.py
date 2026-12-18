@@ -5,7 +5,7 @@ from PIL import Image
 from werkzeug.utils import secure_filename
 import os
 import uuid
-from services.prediction_service import predict_xray
+from services.prediction_service import predict_xray, predict_xray_with_explanation
 from werkzeug.utils import secure_filename
 
 app = Flask(__name__)
@@ -42,7 +42,7 @@ def home():
 def health():
     return jsonify({
         "backend": "online",
-        "ai_model": "not loaded",
+        "ai_model": "loaded",
         "status": "success"
     })
 
@@ -136,12 +136,20 @@ def predict():
         image_path = os.path.join(upload_folder, filename)
         image.save(image_path)
 
-        predictions = predict_xray(image_path)
+        (
+            predictions,
+            explanation_image,
+            explanation_label,
+            explanation_error,
+        ) = predict_xray_with_explanation(image_path)
 
         return jsonify({
             "status": "success",
             "message": "AI prediction completed",
             "predictions": predictions,
+            "explanation_image": explanation_image,
+            "explanation_label": explanation_label,
+            "explanation_error": explanation_error,
             "disclaimer": "Research prototype only - not a medical diagnosis"
         })
 
@@ -155,7 +163,8 @@ if __name__ == "__main__":
     app.run(
         host="127.0.0.1",
         port=5000,
-        debug=True
+        debug=True,
+        use_reloader=False
     )
 @app.route("/api/predict", methods=["POST"])
 def predict():
