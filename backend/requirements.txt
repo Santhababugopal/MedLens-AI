@@ -1,0 +1,12 @@
+Flask
+flask-cors
+gunicorn
+torch
+torchvision
+opencv-python-headless
+numpy
+Pillow
+grad-cam
+ttach
+torchxrayvision
+transformers

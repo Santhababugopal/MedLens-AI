@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 440" fill="none">
+  <defs>
+    <linearGradient id="background" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#111b3d"/>
+      <stop offset="1" stop-color="#301b50"/>
+    </linearGradient>
+    <linearGradient id="rib" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#c3d6ff" stop-opacity=".84"/>
+      <stop offset="1" stop-color="#8872d8" stop-opacity=".35"/>
+    </linearGradient>
+    <radialGradient id="left-lung" cx="30%" cy="45%" r="75%">
+      <stop stop-color="#2a82bd" stop-opacity=".42"/>
+      <stop offset="1" stop-color="#15203d" stop-opacity=".13"/>
+    </radialGradient>
+    <radialGradient id="right-lung" cx="70%" cy="45%" r="75%">
+      <stop stop-color="#7253b5" stop-opacity=".4"/>
+      <stop offset="1" stop-color="#15203d" stop-opacity=".13"/>
+    </radialGradient>
+    <radialGradient id="heat" cx="50%" cy="50%" r="50%">
+      <stop stop-color="#fff47a" stop-opacity=".98"/>
+      <stop offset=".35" stop-color="#ff9b55" stop-opacity=".88"/>
+      <stop offset=".72" stop-color="#f04483" stop-opacity=".52"/>
+      <stop offset="1" stop-color="#f04483" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M32 0H0V32" stroke="#a48cf4" stroke-opacity=".09"/>
+    </pattern>
+    <filter id="heat-glow" x="-80%" y="-80%" width="260%" height="260%">
+      <feGaussianBlur stdDeviation="9"/>
+    </filter>
+  </defs>
+
+  <rect x="1" y="1" width="318" height="438" rx="22" fill="url(#background)" stroke="#a58af4" stroke-opacity=".52"/>
+  <rect x="12" y="12" width="296" height="416" rx="16" fill="url(#grid)"/>
+  <path d="M91 68c17-24 41-34 69-34s52 10 69 34l22 33c11 17 18 39 18 63v111c0 50-38 91-86 94l-23 1-23-1c-48-3-86-44-86-94V164c0-24 7-46 18-63l22-33Z" stroke="#8293cf" stroke-opacity=".45" stroke-width="2"/>
+  <path d="M160 75v277" stroke="url(#rib)" stroke-width="10" stroke-linecap="round" opacity=".8"/>
+  <g stroke="url(#rib)" stroke-width="4" stroke-linecap="round" opacity=".62">
+    <path d="M153 104c-32-20-62-14-82 7m96-7c32-20 62-14 82 7"/>
+    <path d="M153 128c-43-19-71-8-86 14m93-14c43-19 71-8 86 14"/>
+    <path d="M153 153c-48-16-77-2-88 22m95-22c48-16 77-2 88 22"/>
+    <path d="M153 179c-50-12-79 4-87 28m94-28c50-12 79 4 87 28"/>
+    <path d="M153 205c-49-7-74 11-78 34m85-34c49-7 74 11 78 34"/>
+    <path d="M153 231c-43-2-65 17-65 38m72-38c43-2 65 17 65 38"/>
+    <path d="M153 257c-34 6-50 24-47 43m54-43c34 6 50 24 47 43"/>
+  </g>
+  <path d="M145 127c-34-13-63 7-69 47-6 39 3 96 28 122 13 13 30 8 43-4 5-39 7-111-2-165Z" fill="url(#left-lung)" stroke="#82c5f3" stroke-opacity=".62" stroke-width="2"/>
+  <path d="M175 127c34-13 63 7 69 47 6 39-3 96-28 122-13 13-30 8-43-4-5-39-7-111 2-165Z" fill="url(#right-lung)" stroke="#b09af5" stroke-opacity=".7" stroke-width="2"/>
+  <ellipse cx="112" cy="210" rx="48" ry="54" fill="url(#heat)" filter="url(#heat-glow)" opacity=".9"/>
+  <ellipse cx="210" cy="267" rx="42" ry="48" fill="url(#heat)" filter="url(#heat-glow)" opacity=".78"/>
+  <ellipse cx="112" cy="210" rx="48" ry="54" fill="url(#heat)" opacity=".74"/>
+  <ellipse cx="210" cy="267" rx="42" ry="48" fill="url(#heat)" opacity=".66"/>
+  <g stroke="#ffeab0" stroke-width="1.5" opacity=".88">
+    <path d="M91 210h42m-21-21v42"/>
+    <path d="M192 267h36m-18-18v36"/>
+  </g>
+  <circle cx="112" cy="210" r="4" fill="#fff5ac"/>
+  <circle cx="210" cy="267" r="4" fill="#fff5ac"/>
+  <path d="M77 359h166" stroke="#a58af4" stroke-opacity=".45" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="160" cy="384" r="4" fill="#b9a2ff"/>
+</svg>
