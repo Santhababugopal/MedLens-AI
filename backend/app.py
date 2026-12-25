@@ -5,8 +5,7 @@ from PIL import Image
 from werkzeug.utils import secure_filename
 import os
 import uuid
-from services.prediction_service import predict_xray, predict_xray_with_explanation
-from werkzeug.utils import secure_filename
+from services.prediction_service import predict_xray_with_explanation
 
 app = Flask(__name__)
 
@@ -107,34 +106,50 @@ def file_too_large(error):
     }), 413
 
 
+def _save_prediction_image():
+    if "image" not in request.files:
+        return None, (jsonify({
+            "status": "error",
+            "message": "No image uploaded"
+        }), 400)
+
+    image = request.files["image"]
+
+    if image.filename == "":
+        return None, (jsonify({
+            "status": "error",
+            "message": "No image selected"
+        }), 400)
+
+    if not allowed_file(image.filename):
+        return None, (jsonify({
+            "status": "error",
+            "message": "Only JPG, JPEG and PNG files are allowed"
+        }), 400)
+
+    filename = secure_filename(image.filename)
+    if not filename:
+        return None, (jsonify({
+            "status": "error",
+            "message": "Invalid image filename"
+        }), 400)
+
+    upload_folder = os.path.join(
+        os.path.dirname(os.path.abspath(__file__)),
+        "uploads"
+    )
+    os.makedirs(upload_folder, exist_ok=True)
+    image_path = os.path.join(upload_folder, f"{uuid.uuid4().hex}_{filename}")
+    image.save(image_path)
+    return image_path, None
+
+
 @app.route("/api/predict", methods=["POST"])
 def predict():
     try:
-        if "image" not in request.files:
-            return jsonify({
-                "status": "error",
-                "message": "No image uploaded"
-            }), 400
-
-        image = request.files["image"]
-
-        if image.filename == "":
-            return jsonify({
-                "status": "error",
-                "message": "No image selected"
-            }), 400
-
-        filename = secure_filename(image.filename)
-
-        upload_folder = os.path.join(
-            os.path.dirname(os.path.abspath(__file__)),
-            "uploads"
-        )
-
-        os.makedirs(upload_folder, exist_ok=True)
-
-        image_path = os.path.join(upload_folder, filename)
-        image.save(image_path)
+        image_path, upload_error = _save_prediction_image()
+        if upload_error:
+            return upload_error
 
         (
             predictions,
@@ -159,68 +174,11 @@ def predict():
             "message": str(e)
         }), 500
 
+
 if __name__ == "__main__":
     app.run(
-        host="127.0.0.1",
-        port=5000,
-        debug=True,
+        host="0.0.0.0",
+        port=int(os.environ.get("PORT", 5000)),
+        debug=False,
         use_reloader=False
     )
-@app.route("/api/predict", methods=["POST"])
-def predict():
-
-    if "image" not in request.files:
-        return jsonify({
-            "status": "error",
-            "message": "No image uploaded"
-        }), 400
-
-    image = request.files["image"]
-
-    if image.filename == "":
-        return jsonify({
-            "status": "error",
-            "message": "No image selected"
-        }), 400
-
-    extension = image.filename.rsplit(".", 1)[-1].lower()
-
-    if extension not in ["jpg", "jpeg", "png"]:
-        return jsonify({
-            "status": "error",
-            "message": "Only JPG, JPEG and PNG allowed"
-        }), 400
-
-    scan_id = str(uuid.uuid4())
-
-    upload_folder = "uploads"
-    os.makedirs(upload_folder, exist_ok=True)
-
-    image_path = os.path.join(
-        upload_folder,
-        scan_id + "_" + image.filename
-    )
-
-    image.save(image_path)
-
-    try:
-        print("Analyzing image:", image.filename)
-
-        results = predict_xray(image_path)
-
-        print("AI prediction completed:", results)
-
-        return jsonify({
-            "status": "success",
-            "scan_id": scan_id,
-            "predictions": results,
-            "disclaimer": "Research prototype only. Not a medical diagnosis."
-        })
-
-    except Exception as e:
-        print("Prediction error:", str(e))
-
-        return jsonify({
-            "status": "error",
-            "message": str(e)
-        }), 500

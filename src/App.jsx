@@ -4,6 +4,7 @@ import "./App.css";
 
 const DASHBOARD_METRICS_KEY = "medlens-ai-dashboard-metrics";
 const SCAN_HISTORY_KEY = "medlens-ai-scan-history";
+const RISK_SCORE_THRESHOLD = 0.5;
 
 function createPatientId(scanId) {
   return scanId.replace(/^XRAY-/, "PAT-");
@@ -215,26 +216,20 @@ function getTopResearchFinding(predictions) {
 
 function App() {
 const [scanRecords, setScanRecords] = useState(loadScanHistory);
-const [initialSavedReport] = useState(
-  () => scanRecords.find((record) => record.predictions) ?? null
-);
+const [showIntro, setShowIntro] = useState(true);
 const [page, setPage] = useState("Dashboard");
 const [image, setImage] = useState(null);
 const [selectedFile, setSelectedFile] = useState(null);
-const [analyzed, setAnalyzed] = useState(Boolean(initialSavedReport));
+const [analyzed, setAnalyzed] = useState(false);
 const [loading, setLoading] = useState(false);
 const [historySearch, setHistorySearch] = useState("");
-const [predictions, setPredictions] = useState(
-  initialSavedReport?.predictions ?? null
-);
+const [predictions, setPredictions] = useState(null);
 const [explanation, setExplanation] = useState(null);
 const [explanationError, setExplanationError] = useState("");
 const [error, setError] = useState("");
 const [dashboardMetrics, setDashboardMetrics] = useState(loadDashboardMetrics);
 const [currentScanId, setCurrentScanId] = useState(null);
-const [reportScanId, setReportScanId] = useState(
-  initialSavedReport?.id ?? null
-);
+const [reportScanId, setReportScanId] = useState(null);
 
   useEffect(() => {
     window.localStorage.setItem(
@@ -267,11 +262,57 @@ const [reportScanId, setReportScanId] = useState(
   const currentScanRecord = scanRecords.find(
     (record) => record.id === (reportScanId ?? currentScanId)
   );
+  const analysisActivity = {
+    status: loading
+      ? "In progress"
+      : predictions
+        ? "Completed"
+        : error
+          ? "Failed"
+          : selectedFile
+            ? "Ready"
+            : "Waiting",
+    description: loading
+      ? "Analyzing the uploaded X-ray"
+      : predictions
+        ? "Model analysis completed for this scan"
+        : error
+          ? "Analysis failed; retry when ready"
+          : selectedFile
+            ? "X-ray uploaded; ready to analyze"
+            : "Upload an X-ray to begin",
+  };
+  const explanationActivity = {
+    status: loading
+      ? "In progress"
+      : explanation
+        ? "Completed"
+        : explanationError || predictions
+          ? "Unavailable"
+          : "Waiting",
+    description: loading
+      ? "Generating a scan-specific Grad-CAM map"
+      : explanation
+        ? `Grad-CAM generated for ${explanation.label}`
+        : explanationError || predictions
+          ? "A scan-specific explanation was not returned"
+          : "Available after a successful analysis",
+  };
+  const reportActivity = {
+    status: predictions ? "Completed" : "Waiting",
+    description: predictions
+      ? "Report populated with this scan's model scores"
+      : "Report is populated after a successful analysis",
+  };
   const filteredScanRecords = scanRecords.filter((record) =>
     `${record.patientId ?? ""} ${record.scanId} ${record.finding}`
       .toLowerCase()
       .includes(historySearch.toLowerCase())
   );
+
+  function enterWorkspace() {
+    setShowIntro(false);
+  }
 
   function uploadImage(e) {
   const file = e.target.files[0];
@@ -325,7 +366,11 @@ function navigateToPage(nextPage) {
 
     if (latestCompletedRecord) {
       setReportScanId(latestCompletedRecord.id);
+      setImage(null);
+      setSelectedFile(null);
       setPredictions(latestCompletedRecord.predictions);
+      setExplanation(null);
+      setExplanationError("");
       setAnalyzed(true);
       setError("");
     }
@@ -340,6 +385,7 @@ async function analyzeImage() {
     return;
   }
 
+  setPage("X-ray Analysis");
   setLoading(true);
   setError("");
   setAnalyzed(false);
@@ -667,14 +713,93 @@ async function downloadAiReport() {
 }
 
   return (
-    <div className="app">
+    <div className={`app ${showIntro ? "app-intro-active" : "app-intro-complete"}`}>
+      {showIntro && (
+        <section
+          className="intro-screen"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="intro-title"
+        >
+          <div className="intro-aura" aria-hidden="true" />
+          <div className="intro-grid" aria-hidden="true" />
+          <div className="intro-particles" aria-hidden="true">
+            {Array.from({ length: 12 }, (_, index) => (
+              <span key={index} style={{ "--particle-index": index }} />
+            ))}
+          </div>
+          <div className="intro-orbit intro-orbit-outer" aria-hidden="true" />
+          <div className="intro-orbit intro-orbit-inner" aria-hidden="true" />
+          <div className="intro-xray-card intro-xray-card-left" aria-hidden="true">
+            <div className="intro-xray-heading">
+              <span>MEDLENS / XR-01</span>
+              <span className="intro-xray-dot" />
+            </div>
+            <div className="intro-xray-visual">
+              <img src="/chest-xray-illustration.svg" alt="" />
+              <span className="intro-xray-target" />
+            </div>
+            <div className="intro-xray-caption">ILLUSTRATIVE CHEST SCAN</div>
+          </div>
+          <div className="intro-xray-card intro-xray-card-right" aria-hidden="true">
+            <div className="intro-xray-heading">
+              <span>MEDLENS / AI-02</span>
+              <span className="intro-xray-dot" />
+            </div>
+            <div className="intro-xray-visual">
+              <img src="/lung-ai-heatmap.svg" alt="" />
+              <span className="intro-xray-target" />
+            </div>
+            <div className="intro-xray-caption">ILLUSTRATIVE AI HEATMAP</div>
+          </div>
+
+          <div className="intro-content">
+            <span className="intro-scan-beam" aria-hidden="true" />
+            <img
+              className="intro-logo"
+              src="/medlens-ai-logo.png"
+              alt="MedLens AI chest X-ray analysis"
+            />
+            <p className="intro-kicker">MEDLENS AI <span>•</span> IMAGING RESEARCH</p>
+            <h1 id="intro-title">A clearer view<br />starts here.</h1>
+            <p className="intro-description">
+              Your explainable chest X-ray research workspace.
+            </p>
+            <div className="intro-signal" aria-hidden="true">
+              {Array.from({ length: 24 }, (_, index) => (
+                <span key={index} style={{ "--bar-index": index }} />
+              ))}
+            </div>
+            <div className="intro-loading">
+              <span>Your workspace is ready</span>
+              <span className="intro-loading-dots">READY</span>
+            </div>
+            <div className="intro-progress" aria-hidden="true">
+              <span />
+            </div>
+            <div className="intro-actions">
+              <button
+                className="intro-skip-button"
+                onClick={enterWorkspace}
+              >
+                Let's analysis <span aria-hidden="true">→</span>
+              </button>
+            </div>
+          </div>
+          <span className="intro-corner intro-corner-top" aria-hidden="true" />
+          <span className="intro-corner intro-corner-bottom" aria-hidden="true" />
+        </section>
+      )}
       <aside className="sidebar">
         <div className="logo">
-          <div className="logo-icon">M</div>
-          <div>
-            <h2>MedLens AI</h2>
-            <span>Intelligent Radiology</span>
-          </div>
+          <picture className="logo-picture">
+            <source media="(max-width: 700px)" srcSet="/medlens-logo.svg" />
+            <img
+              className="logo-image"
+              src="/medlens-ai-logo.png"
+              alt="MedLens AI chest X-ray analysis logo"
+            />
+          </picture>
         </div>
 
         <p className="menu-title">MAIN MENU</p>
@@ -715,6 +840,7 @@ async function downloadAiReport() {
           </div>
         </header>
 
+        <div className="page-content" key={page}>
         {page === "Dashboard" && (
           <>
             <section className="welcome">
@@ -811,27 +937,59 @@ async function downloadAiReport() {
                   <span className="activity-icon blue-bg">🩻</span>
                   <div>
                     <strong>Chest X-ray Analysis</strong>
-                    <p>Demo scan completed</p>
+                    <p>{analysisActivity.description}</p>
                   </div>
-                  <span className="status">Completed</span>
+                  <span
+                    className={`status ${
+                      analysisActivity.status === "In progress"
+                        ? "status-progress"
+                        : analysisActivity.status === "Failed"
+                          ? "status-error"
+                          : analysisActivity.status === "Waiting"
+                            ? "status-pending"
+                            : ""
+                    }`}
+                  >
+                    {analysisActivity.status}
+                  </span>
                 </div>
 
                 <div className="activity">
                   <span className="activity-icon purple-bg">✧</span>
                   <div>
                     <strong>AI Explanation</strong>
-                    <p>Visual explanation preview</p>
+                    <p>{explanationActivity.description}</p>
                   </div>
-                  <span className="status">Ready</span>
+                  <span
+                    className={`status ${
+                      explanationActivity.status === "In progress"
+                        ? "status-progress"
+                        : explanationActivity.status === "Unavailable"
+                          ? "status-pending"
+                          : explanationActivity.status === "Waiting"
+                            ? "status-pending"
+                            : ""
+                    }`}
+                  >
+                    {explanationActivity.status}
+                  </span>
                 </div>
 
                 <div className="activity">
                   <span className="activity-icon green-bg">▤</span>
                   <div>
                     <strong>Clinical Report</strong>
-                    <p>Report module initialized</p>
+                    <p>{reportActivity.description}</p>
                   </div>
-                  <span className="status">Ready</span>
+                  <span
+                    className={`status ${
+                      reportActivity.status === "Waiting"
+                        ? "status-pending"
+                        : ""
+                    }`}
+                  >
+                    {reportActivity.status}
+                  </span>
                 </div>
 
                 <div className="notice">
@@ -914,7 +1072,9 @@ async function downloadAiReport() {
       <div className="processing-box">
         <div className="loader"></div>
         <h3>MedLens AI is analyzing your image</h3>
-        <p>Image preprocessing and multi-agent analysis in progress</p>
+        <p>
+          DenseNet121 analysis and scan-specific Grad-CAM are in progress.
+        </p>
         <div className="processing-steps">
           <span>Image Preprocessing</span>
           <span>Disease Detection Agents</span>
@@ -1024,7 +1184,7 @@ async function downloadAiReport() {
               <p>Upload an image in X-ray Analysis first</p>
             </div>
           ) : (
-            <div className="cam-comparison">
+            <div className="cam-visualization">
               <figure>
                 <img src={image} alt="Uploaded chest X-ray" />
                 <figcaption>Uploaded X-ray</figcaption>
@@ -1250,7 +1410,7 @@ async function downloadAiReport() {
       </div>
     </div>
 
-    <div className="report-section">
+    <div className="report-section report-education-section">
       <h2>Detailed condition information</h2>
       <p className="report-subtitle">
         General education for the four tracked categories; this information
@@ -1355,7 +1515,6 @@ async function downloadAiReport() {
 )}
 
 
-       
 {page === "Scan History" && (
   <section className="scan-history">
 
@@ -1455,7 +1614,11 @@ async function downloadAiReport() {
                         disabled={!record.predictions}
                         onClick={() => {
                           setReportScanId(record.id);
+                          setImage(null);
+                          setSelectedFile(null);
                           setPredictions(record.predictions);
+                          setExplanation(null);
+                          setExplanationError("");
                           setAnalyzed(true);
                           setError("");
                           setPage("Clinical Report");
@@ -1489,6 +1652,7 @@ async function downloadAiReport() {
   </section>
 )}
 
+        </div>
       </main>
     </div>
   );
@@ -1507,40 +1671,62 @@ function Stat({ title, value, icon, color }) {
 }
 
 function Results({ predictions }) {
-  const results = Object.entries(predictions);
+  const results = Object.entries(predictions)
+    .filter(([, score]) => typeof score === "number" && Number.isFinite(score))
+    .sort(([, firstScore], [, secondScore]) => secondScore - firstScore)
+    .slice(0, 5);
 
   return (
     <div className="results">
-      <h3>Real AI Model Findings</h3>
+      <h3>Top 5 AI Model Findings</h3>
 
       {results.map(([name, score]) => {
         const percentage = Math.max(
           0,
-          Math.min(100, Number(score) * 100)
+          Math.min(100, score * 100)
         );
+        const isRisk = score > RISK_SCORE_THRESHOLD;
 
         return (
           <div className="result-row" key={name}>
-            <strong>{name}</strong>
+            <div className="result-heading">
+              <strong>{name}</strong>
+              <span className="result-reading">
+                <span
+                  className={`result-status ${
+                    isRisk ? "result-status--risk" : "result-status--low"
+                  }`}
+                >
+                  {isRisk ? "Risk" : "Low"}
+                </span>
+                <strong className={isRisk ? "result-score--risk" : undefined}>
+                  {score.toFixed(4)}
+                </strong>
+              </span>
+            </div>
 
-            <div className="progress">
+            <div
+              className="progress"
+              role="progressbar"
+              aria-label={`${name} score`}
+              aria-valuemin={0}
+              aria-valuemax={1}
+              aria-valuenow={Math.max(0, Math.min(1, score))}
+            >
               <div
-                className="blue"
+                className={`result-progress-fill${isRisk ? " result-progress-fill--risk" : ""}`}
                 style={{ width: `${percentage}%` }}
               ></div>
             </div>
-
-            <strong>{Number(score).toFixed(4)}</strong>
           </div>
         );
       })}
 
-      <div className="notice">
-        <p>
-          Model scores are research outputs, not calibrated probabilities
-          or confirmed medical diagnoses.
-        </p>
-      </div>
+      <p className="results-note">
+        Showing the five highest model scores. Scores are research outputs,
+        not calibrated probabilities or medical diagnoses. Risk/Low labels
+        only indicate whether a score is above 0.5.
+      </p>
     </div>
   );
 }

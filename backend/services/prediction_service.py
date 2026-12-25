@@ -21,18 +21,21 @@ model.eval()
 print("Chest X-ray model loaded successfully!")
 
 
-def _prepare_image(image_path):
+def _prepare_image(image_path, resolution=224):
     image = xrv.utils.load_image(image_path)
     image = xrv.datasets.XRayCenterCrop()(image)
-    image = xrv.datasets.XRayResizer(224)(image)
+    image = xrv.datasets.XRayResizer(resolution)(image)
     return torch.from_numpy(image).unsqueeze(0).to(DEVICE)
 
 
-def _format_predictions(output):
+def _format_predictions(output, pathologies=None):
     scores = output[0].detach().cpu().numpy()
     return {
         label: round(float(score), 4)
-        for label, score in zip(model.pathologies, scores)
+        for label, score in zip(
+            model.pathologies if pathologies is None else pathologies,
+            scores,
+        )
     }
 
 
